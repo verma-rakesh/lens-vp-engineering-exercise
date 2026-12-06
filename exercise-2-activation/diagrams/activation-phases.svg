@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 236" width="760" height="236" role="img" aria-label="Five activation phases; the highest risk is the move from shadow mode to live alerts" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+  <title>Five activation phases; the highest risk is the move from shadow mode to live alerts</title>
+  <rect x="0" y="0" width="760" height="236" fill="#ffffff"/>
+
+  <text x="24" y="28" font-size="15" font-weight="600" fill="#1f2328">The highest risk is the move from shadow mode to live alerts</text>
+  <text x="24" y="48" font-size="11.5" fill="#57606a">Each phase ends at a gate with agreed exit criteria; expansion follows results, not dates</text>
+
+  <!-- phases -->
+  <rect x="24" y="76" width="120" height="72" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="84" y="100" text-anchor="middle" font-weight="600" fill="#1f2328">Discovery</text>
+  <text x="84" y="116" text-anchor="middle" font-size="11.5" fill="#57606a">Working sessions</text>
+  <text x="84" y="132" text-anchor="middle" font-size="11.5" fill="#57606a">Assumptions set</text>
+
+  <rect x="172" y="76" width="120" height="72" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="232" y="100" text-anchor="middle" font-weight="600" fill="#1f2328">Validation</text>
+  <text x="232" y="116" text-anchor="middle" font-size="11.5" fill="#57606a">Recorded clips</text>
+  <text x="232" y="132" text-anchor="middle" font-size="11.5" fill="#57606a">10-15 live cams</text>
+
+  <rect x="320" y="76" width="120" height="72" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="380" y="100" text-anchor="middle" font-weight="600" fill="#1f2328">Shadow mode</text>
+  <text x="380" y="116" text-anchor="middle" font-size="11.5" fill="#57606a">No live alerts</text>
+  <text x="380" y="132" text-anchor="middle" font-size="11.5" fill="#57606a">Weekly reviews</text>
+
+  <rect x="468" y="76" width="120" height="72" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="528" y="100" text-anchor="middle" font-weight="600" fill="#1f2328">Limited pilot</text>
+  <text x="528" y="116" text-anchor="middle" font-size="11.5" fill="#57606a">Agreed cameras</text>
+  <text x="528" y="132" text-anchor="middle" font-size="11.5" fill="#57606a">and hazards</text>
+
+  <rect x="616" y="76" width="120" height="72" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="676" y="100" text-anchor="middle" font-weight="600" fill="#1f2328">Rollout</text>
+  <text x="676" y="116" text-anchor="middle" font-size="11.5" fill="#57606a">Expand by</text>
+  <text x="676" y="132" text-anchor="middle" font-size="11.5" fill="#57606a">pilot results</text>
+
+  <!-- gates -->
+  <path d="M158 102L168 112L158 122L148 112z" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+  <path d="M306 102L316 112L306 122L296 112z" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+  <path d="M454 98L468 112L454 126L440 112z" fill="#ffebe9" stroke="#cf222e" stroke-width="2"/>
+  <path d="M602 102L612 112L602 122L592 112z" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+
+  <path d="M454 126V182" fill="none" stroke="#cf222e" stroke-width="1.25" stroke-dasharray="4 3"/>
+  <text x="454" y="198" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Joint go/no-go: highest risk</text>
+  <text x="454" y="216" text-anchor="middle" font-size="11.5" fill="#57606a">Trust, alert fatigue and adoption meet real operations</text>
+</svg>

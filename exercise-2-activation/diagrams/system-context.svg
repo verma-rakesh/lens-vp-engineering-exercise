@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 448" width="760" height="448" role="img" aria-label="LENS Detect at the new agency: dashboard-first, with most systems owned by others" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+  <title>LENS Detect at the new agency: dashboard-first, with most systems owned by others</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#8c959f"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="448" fill="#ffffff"/>
+
+  <text x="24" y="28" font-size="15" font-weight="600" fill="#1f2328">LENS Detect at the new agency: dashboard-first, most systems owned by others</text>
+  <text x="24" y="48" font-size="11.5" fill="#57606a">System context (C4 level 1). Dashed = later phase or optional.</text>
+
+  <!-- people -->
+  <rect x="280" y="68" width="200" height="72" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="380" y="92" text-anchor="middle" font-weight="600" fill="#1f2328">Dispatchers</text>
+  <text x="380" y="108" text-anchor="middle" font-size="11.5" fill="#57606a">30 users, 24/7, regional center</text>
+  <text x="380" y="124" text-anchor="middle" font-size="11.5" fill="#57606a">Validate, then dispatch officers</text>
+
+  <!-- LENS -->
+  <rect x="280" y="200" width="200" height="72" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>
+  <text x="380" y="224" text-anchor="middle" font-weight="600" fill="#1f2328">LENS Detect</text>
+  <text x="380" y="240" text-anchor="middle" font-size="11.5" fill="#1f2328">Hazard detection, evidence,</text>
+  <text x="380" y="256" text-anchor="middle" font-size="11.5" fill="#1f2328">dashboard, alert delivery</text>
+
+  <!-- left: sources -->
+  <rect x="24" y="164" width="200" height="72" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="124" y="188" text-anchor="middle" font-weight="600" fill="#1f2328">Camera video sources</text>
+  <text x="124" y="204" text-anchor="middle" font-size="11.5" fill="#57606a">~140 DOT and city cameras</text>
+  <text x="124" y="220" text-anchor="middle" font-size="11.5" fill="#57606a">Central systems, 3rd parties</text>
+
+  <rect x="24" y="260" width="200" height="56" rx="8" fill="none" stroke="#8c959f" stroke-width="1.25" stroke-dasharray="5 4"/>
+  <text x="124" y="284" text-anchor="middle" font-weight="600" fill="#1f2328">DOT sensor portal</text>
+  <text x="124" y="300" text-anchor="middle" font-size="11.5" fill="#57606a">Loops, radar; reliability TBD</text>
+
+  <!-- right: agency systems -->
+  <rect x="536" y="124" width="200" height="56" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="636" y="148" text-anchor="middle" font-weight="600" fill="#1f2328">Slack</text>
+  <text x="636" y="164" text-anchor="middle" font-size="11.5" fill="#57606a">Approved notifications only</text>
+
+  <rect x="536" y="208" width="200" height="56" rx="8" fill="none" stroke="#8c959f" stroke-width="1.25" stroke-dasharray="5 4"/>
+  <text x="636" y="232" text-anchor="middle" font-weight="600" fill="#1f2328">CAD (on-prem)</text>
+  <text x="636" y="248" text-anchor="middle" font-size="11.5" fill="#57606a">Manual first; integration later</text>
+
+  <rect x="536" y="292" width="200" height="56" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="636" y="316" text-anchor="middle" font-weight="600" fill="#1f2328">RMS reporting database</text>
+  <text x="636" y="332" text-anchor="middle" font-size="11.5" fill="#57606a">Collision history, outcomes</text>
+
+  <!-- bottom: identity -->
+  <rect x="280" y="328" width="200" height="56" rx="8" fill="#ffffff" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="380" y="352" text-anchor="middle" font-weight="600" fill="#1f2328">Agency identity provider</text>
+  <text x="380" y="368" text-anchor="middle" font-size="11.5" fill="#57606a">Not controlled by IT provider</text>
+
+  <!-- connectors -->
+  <g fill="none" stroke="#8c959f" stroke-width="1.25">
+    <path d="M224 220H278" marker-end="url(#arrow)"/>
+    <path d="M224 288H252V256H278" marker-end="url(#arrow)" stroke-dasharray="4 3"/>
+    <path d="M380 200V142" marker-end="url(#arrow)"/>
+    <path d="M480 212H508V152H534" marker-end="url(#arrow)"/>
+    <path d="M480 236H534" marker-end="url(#arrow)" stroke-dasharray="4 3"/>
+    <path d="M536 320H508V260H482" marker-end="url(#arrow)"/>
+    <path d="M380 328V274" marker-end="url(#arrow)"/>
+  </g>
+  <text x="388" y="176" font-size="11.5" fill="#57606a">alerts, evidence</text>
+  <text x="251" y="212" text-anchor="middle" font-size="11.5" fill="#57606a">video</text>
+  <text x="388" y="304" font-size="11.5" fill="#57606a">sign-in</text>
+
+  <text x="24" y="416" font-size="11.5" fill="#57606a">All links cross a hybrid network (fiber, cellular, microwave) that LENS and the IT provider don't control.</text>
+</svg>
