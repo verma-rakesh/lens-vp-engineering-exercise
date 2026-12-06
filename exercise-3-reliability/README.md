@@ -1,88 +1,139 @@
 # Exercise 3: Reliability, performance and operational excellence
 
-**End-to-end measurement.** Every stage from camera to dispatcher has its own indicator; synthetic probes prove the system is alive, not just quiet.
+**End-to-end measurement.** Every stage from camera to dispatcher has its own indicator; test events prove the system is alive, not just quiet.
 
 ![End-to-end measurement](diagrams/end-to-end-measurement.svg)
 
-**Proposed deployment view.** One cloud region with CJIS-aligned controls across two zones; edge processing only where bandwidth requires it.
+**Proposed deployment view.** One primary region across two zones; edge processing only where the network requires it. Illustrative, to validate in discovery.
 
 ![Deployment view](diagrams/deployment-view.svg)
 
 ---
 
-To be frank, reliability for LENS is not server uptime. It is whether a real hazard turns into a correct alert on the dispatcher's screen within seconds, and whether a camera that is down shows as down, not as a quiet road. Building 911 dispatch software at CentralSquare, running 24x365 at about 100 million transactions a year, taught me that reliability, just like security, has to be designed into how you work, not added later.
+For me, reliability at LENS goes beyond server uptime. It is whether a real hazard becomes a correct, actionable alert on the dispatcher's screen within seconds, and whether a camera that is down shows as down, not as a quiet road.
 
-All targets below are illustrative, to be agreed with the CTO and agencies.
+Building mission-critical 911 dispatch software at CentralSquare, running 24x365, taught me that reliability, like security, has to be designed into the product and into how engineering teams operate, not added later.
 
-## Metrics at three levels
+All targets below are illustrative. I would set them against the current baseline and each agency's requirements.
 
-**1. Mission**
+## 1. Metrics
 
-- Daily: validated pre-accident detections, interventions, coverage, alert latency, false-alarm burden.
-- Monthly: precision and recall by hazard type and condition, agency adoption, time to activate, reliability, cost.
-- Annual: accidents prevented and lives saved, reported as estimates with a clear method and agency outcome data, not as a count of every intervention.
+### Mission
 
-**2. Operational** (indicator → example target)
+I distinguish **observed** outcomes (a detected hazard, an officer intervention) from **estimated** outcomes (whether an accident or death would otherwise have occurred), which need a transparent estimation method and agency outcome data.
 
-| Area | What we measure | Example target |
+| Frequency | Measures |
+| --- | --- |
+| Daily | Validated detections, interventions, camera coverage, alert latency, operational incidents |
+| Monthly | Precision, recall, adoption, response times, reliability, engineering cost per validated detection |
+| Annually | Estimated accidents averted and lives saved; engineering investment per estimated accident averted |
+
+### Operational
+
+| Area | Indicator | Example target |
 | --- | --- | --- |
-| Coverage | Share of priority camera-minutes that are live, fresh and usable; time to detect a dead feed | ≥ 95%; under 60 s |
-| Detection | Time from hazard confirmed (after the deliberate wait that filters false alarms) to alert created | 95% within 3 s |
-| Delivery | Time from alert created to visible on dashboard or Slack; delivery success on the LENS-owned path | 95% within 2 s; 99.999% |
-| Accuracy | Precision and recall per hazard type, camera and condition, as trends | Agreed per hazard; alarm on drift |
-| Human | Alerts per dispatcher per shift, time to acknowledge, share of alerts reviewed | Within the agreed alert budget |
+| Coverage | Share of priority camera-minutes that are live, fresh and usable; time to detect a dead feed | ≥ 95%, critical roads first; under 60 s |
+| Latency | p50, p95 and p99 per stage and end to end, from hazard onset to dispatcher visibility | Set per stage from the baseline |
+| Delivery success | Alerts successfully delivered to the dispatcher interface, defined per critical user journey | Agreed with the agency |
+| Quality | Missed-detection rate, stale-alert rate, evidence availability | Agreed per hazard type |
+| Human | Alerts per dispatcher per shift, time to acknowledge | Within the agreed alert budget |
 | Cost | Cost per healthy camera-hour and per validated detection | Known per agency |
 
-Five nines makes sense for the alert path LENS owns. For cameras and networks we don't own, we track coverage and make outages visible instead.
+### Engineering
 
-**3. Engineering**
+Predictability, quality and throughput, plus DORA metrics: deploy frequency, lead time, change failure rate and time to restore.
 
-Predictability, quality and throughput, plus deploy frequency, lead time, change failure rate and time to restore (DORA).
+### What "five nines" should mean
 
-## Measuring end to end
+Five nines needs a precise definition before it becomes a commitment: the critical user journey, the measurement window, what counts as success, and how external dependency failures are treated.
 
-- **One ID per hazard event**, carried from camera frame through the model, the alert, the dashboard and the dispatcher's action, with synchronized clocks. Machine time and human time are reported separately.
-- **Percentiles, not averages** (p50, p95, p99), because the slow alert is the one that matters.
-- **A test camera** in each region replays a known hazard clip through the real pipeline every minute, so we know the system is alive, not just quiet.
-- **A dead-man's switch** alerts when an agency or hazard type produces zero detections for longer than normal.
-- **Dashboard heartbeats:** each open dashboard reports in, so we alarm if no dispatch position is watching.
-- **Field accuracy:** dispatcher validations give precision; weekly sampled review of footage, plus matching collision records to coverage, estimates missed hazards.
+| Availability | Downtime allowed per year |
+| --- | --- |
+| 99.9% | about 8 hours 46 minutes |
+| 99.99% | about 52 minutes 34 seconds |
+| 99.999% | about 5 minutes 15 seconds |
 
-## Failure modes I would prioritize
+Time-based availability and event delivery success are different objectives and are measured differently. Camera and network failures outside LENS's control are excluded from the platform SLO but stay visible in customer-facing coverage metrics.
+
+## 2. Measuring end to end
+
+- **Each stage and the whole journey.** Ingestion, inference, event and evidence creation, delivery and display are each measured on their own, plus the full journey from hazard onset. Onset is established from independently reviewed footage. This shows whether the bottleneck is ingestion, inference, evidence or delivery.
+- **Correlated identifiers.** Frame, event and trace IDs are carried through every hop (OpenTelemetry), with synchronized clocks. Machine time and human time are reported separately.
+- **Percentiles, never averages.** p50, p95 and p99, because the slow alert is the one that matters.
+- **Canary test path.** Recorded real-world hazard footage is replayed on a schedule through the real pipeline, isolated from live dispatch, consistent with LENS's real-world data principle. This proves the pipeline works end to end.
+- **Processing heartbeats.** Every stage reports in. A quiet road may genuinely have no hazards, so health comes from heartbeats and test events, not from "zero detections."
+- **Dashboard session health.** Each dispatch position reports its connection, knowing this proves connectivity, not attention.
+- **Field accuracy.** Dispatcher validations give precision; weekly sampled review of footage, plus matching collision records against coverage, estimates missed hazards.
+
+## 3. Failure modes I would prioritize
 
 | # | Failure mode | Mitigation |
 | --- | --- | --- |
-| 1 | Silent feed loss or frozen frames | Freshness checks; clear "feed down" status on the dashboard; escalation when a priority camera is down; never imply an offline camera is hazard-free |
-| 2 | Central video source limits (stream caps, resolution drops, on-demand-only cameras) | Monitor per-stream quality; agree capacity with the owner; on-site processing only where needed |
-| 3 | Model drift (seasons, roadworks, moved cameras) | Field evaluation, scene-change detection, shadow testing, per-camera rollout, one-step rollback |
-| 4 | Alert storms and fatigue | One incident, one alert with updates; severity tiers; rate limits; kill switch per hazard type |
-| 5 | Delivery failure (dashboard closed or frozen, Slack down) | Dashboard plus Slack, retries, delivery receipts, named human escalation if both fail |
-| 6 | Overload and backpressure | Bounded queues; shed the oldest frames and record the gap. A known gap is better than an unknown delay |
-| 7 | Evidence or record loss | Evidence saved before the alert is sent; replicated event store; tested backups |
-| 8 | Security incident | Isolation per agency, least privilege, encryption, audit, rehearsed response with the agency's CJIS Systems Officer |
+| 1 | Silent feed loss or frozen frames | Freshness checks; visible degraded coverage; escalation when a priority camera is down; never imply an offline camera is hazard-free |
+| 2 | Central video source limits (stream caps, resolution drops, on-demand-only cameras) | Capacity monitoring; coordination with the source owner |
+| 3 | Model drift (seasons, roadworks, moved cameras) | Field evaluation, scene-change detection, shadow testing, per-camera rollout, rollback |
+| 4 | Alert storms and fatigue | Correlate detections into one incident; suppress unnecessary duplicates; allow meaningful escalations and updates; per-hazard kill switch |
+| 5 | Alert delivery failure | Durable delivery, retries, delivery confirmation; Slack as an approved secondary channel, not a replacement for the dispatcher interface |
+| 6 | Processing overload | Bounded queues, stale-frame expiry, workload prioritization, scaling; any coverage gap is reported, never silent |
+| 7 | Wrong agency or jurisdiction routing | Authorization, routing validation, agency isolation |
+| 8 | Evidence missing or delayed | Evidence availability monitoring, retries, a clear "evidence pending" indication |
+| 9 | Clock drift or wrong timestamps | Time synchronization, timestamp validation, stale-alert rejection |
+| 10 | Infrastructure or storage failure | Failure isolation, backups, tested recovery and failover |
 
-In every case, fail visibly and keep the manual dispatch procedure as the fallback.
+In every case: fail visibly, and keep manual dispatch as the fallback.
 
-## Observability, incidents and ownership
+## 4. Observability, incidents and ownership
 
-- **Observability:** OpenTelemetry traces, metrics and logs joined by the event ID, with no sensitive data in telemetry. Dashboards show the full camera-to-dispatcher journey per agency and camera, not just server uptime. Alerts fire on SLO burn and leading signals (feed loss, drift, queue depth).
-- **Incidents:** severity defined upfront (any agency's alert path down, or a hazard type silently failing, is the top severity); a named incident commander; the agency told within 15 minutes; runbooks per failure class; blameless postmortems with owners and dates.
-- **Ownership:** today, with 2-3 engineers, that means a simple rotation, monitoring and runbooks. As teams form, each team owns its services in production, and a Platform & Reliability team owns the shared tooling, capacity and readiness reviews. On-call load is a metric, not a badge of honor. Agencies and their IT providers own feeds and networks, written into the operating agreement.
+**Observability**
 
-## Balancing reliability and shipping
+- Traces, metrics and logs joined by correlated IDs, with no sensitive data in telemetry.
+- Dashboards show the full camera-to-dispatcher journey per agency and camera, not just server uptime.
+- Alerts fire on SLO burn and leading signals (feed loss, drift, queue depth, heartbeat gaps).
 
-- **Error budgets decide:** within budget, we ship; if the budget is burned or a safety risk is found, reliability comes first.
-- **Reserved capacity:** about 20-30% for reliability and platform work, reviewed each planning cycle.
-- **Reliability ships inside features:** a feature isn't done without monitoring, a runbook and rollback.
-- **Small, reversible releases:** feature flags, rollout camera by camera, shadow testing for models.
-## Infrastructure decisions and rationale
+**Incident response**
 
-| Decision | Choice | Rationale |
+- Severity is defined upfront by customer and safety impact, not only technical impact.
+- A named incident commander; agency notification within a severity-based window (for example 15 minutes for the top severity); runbooks per failure class.
+- Blameless postmortems with owners and dates; recovery time and repeat incidents tracked as trends.
+- Clear escalation paths for external dependencies: camera providers, agency networks, identity systems.
+
+**Recovery objectives**
+
+| Capability | RTO (how fast it must come back) | RPO (how much data we can lose) |
 | --- | --- | --- |
-| Cloud provider | One primary provider with CJIS-aligned controls, for example AWS GovCloud (AWS is already one of LENS's listed vendors) | One provider keeps the safety-critical path simple to operate and audit. A second cloud doubles the on-call and compliance surface; I would keep it only for burst GPU training if supply or cost justifies it. |
-| Availability | Alert path active in two availability zones; control plane with a warm standby in a second region | Zone failures are the common case and cheap to absorb. Full multi-region active-active waits until recovery targets or customers require it. |
-| Network | Site-to-site VPN or private links from each agency's central video system into a regional cell; edge boxes only at bandwidth-poor rural sites | Central sources keep integration to one connection per agency. Edge boxes run the same container and send only events and clips, so they don't need a separate code path. |
-| Managed services | Managed event backbone, storage and, where it fits, inference serving | The team's scarcest resource is attention; it should go to detection quality, not running infrastructure. |
-| Capacity | Size by camera frames per second and video decoding, not camera count. For example, 140 cameras at 5 fps is about 700 inferences per second, roughly 3-4 GPUs plus spare capacity (rough estimate). Load-test at 2x observed peak. | A known cost per camera and per agency turns growth into a planning exercise. Motion-gated sampling can cut GPU cost at larger scale. |
+| Real-time alerting | Minutes | Near zero for validated alerts |
+| Evidence storage | Hours | Near zero for evidence attached to alerts |
+| Historical reporting | A day | Recoverable from the event store |
+
+Illustrative; set per capability with the CTO and agencies. Backups and failover are tested on a schedule, not assumed.
+
+**Ownership as the team grows**
+
+- Today, with a small team: a simple rotation, monitoring and runbooks.
+- As teams form: each team owns its services in production, and a Platform & Reliability team owns shared tooling, capacity and readiness reviews.
+- On-call load is a metric, not a badge of honor.
+- Agencies and their IT providers own feeds and networks; the operating agreement names who owns what.
+
+## 5. Balancing reliability and shipping
+
+- **Error budgets guide release pace.** Within budget, we ship; a burned budget shifts focus to reliability. A known critical safety or security issue overrides the error budget either way.
+- **Reserved capacity.** As a starting point, about 20-30% of engineering capacity for reliability, technical debt and platform work, revisited each planning cycle against operational metrics, customer commitments and identified risks. Early on it may need to be higher.
+- **Definition of done.** A feature isn't done without monitoring, automated tests, rollback and an owner.
+- **Small, reversible releases.** Feature flags, rollout camera by camera, shadow testing for models.
+
+## Infrastructure approach and rationale
+
+These are directions to validate during the discovery described in Exercise 1, not decisions made before it.
+
+| Area | Approach | Rationale |
+| --- | --- | --- |
+| Cloud provider | Evaluate the current AWS and Google Cloud setup against CJIS and customer requirements, then prefer one primary provider for the safety-critical path | Fewer moving parts to operate and audit. Using AWS does not by itself mean GovCloud or CJIS compliance. |
+| Availability | Design for zone failure and test failover; regional recovery sized by RTO and RPO | Zone failures are the common case; multi-region complexity waits until recovery objectives require it. |
+| Network | VPN or private links chosen per agency's connectivity and security | One connection per agency's central video system keeps integration simple. |
+| Edge processing | Where bandwidth, latency, reliability or cost requires it, not by location alone | Edge boxes run the same container and send only events and clips. |
+| Managed services | Prefer managed event backbone, storage and, where it fits, inference serving, subject to security and cost | The team's attention should go to detection quality, not running infrastructure. |
+| Capacity | Plan from frame rates, resolution, model complexity and measured inference throughput | See below. |
+
+**Capacity planning.** 140 cameras sampled at 5 fps generate about 700 frames per second. The GPU count depends on model complexity, resolution, batching, preprocessing, GPU type and how many models run per frame. For example, if one GPU handled 200 frames/s at a 70% utilization target, that would be 5 GPUs before failover capacity. The real figure comes from benchmarking the actual models. I would benchmark, add headroom, load-test peak conditions and track cost per agency before committing to sizing. Motion-gated sampling can reduce GPU cost at larger scale.
 
 Business needs predictability, and this gives it without slowing the mission down.
