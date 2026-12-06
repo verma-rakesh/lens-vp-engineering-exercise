@@ -1,0 +1,79 @@
+// Example only: an illustrative versioned contract for a LENS hazard event.
+// It shows the idea from Exercise 1 and ADR 0001, not LENS's actual schema.
+//
+// Every application, integration (dashboard, Slack, CAD) and third-party app
+// consumes this one contract. Rules for evolving it:
+//   - Add fields with new numbers; never reuse or renumber a field.
+//   - Never change the meaning of an existing field.
+//   - Breaking changes go to a new package version (lens.hazard.v2),
+//     and v1 keeps working until every consumer has moved.
+
+syntax = "proto3";
+
+package lens.hazard.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message HazardEvent {
+  string event_id = 1;            // globally unique, immutable (e.g. a ULID)
+  string agency = 2;              // owning agency namespace, e.g. "agencies/us-ca-0699999-pd" (see Exercise 4)
+  string source = 3;              // camera or sensor namespace, e.g. "agencies/us-ca-0699999-pd/cameras/cam-0021"
+
+  string hazard_type = 4;         // versioned catalog entry, e.g. "platform/hazard-types/disabled-vehicle@v3"
+  float confidence = 5;           // 0.0 to 1.0
+  Severity severity = 6;
+
+  Location location = 7;
+
+  google.protobuf.Timestamp observed_at = 8;   // capture time of the frame that confirmed the hazard
+  google.protobuf.Timestamp created_at = 9;    // when LENS created the event
+
+  string model_version = 10;      // e.g. "platform/models/disabled-vehicle@v12"
+  repeated EvidenceRef evidence = 11;          // references only; video is never carried on the event bus
+
+  Lifecycle lifecycle = 12;
+
+  // Example of a backward-compatible addition: added after v1 shipped.
+  // Older consumers simply ignore it.
+  optional int32 lanes_blocked = 13;
+}
+
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_LOW = 1;
+  SEVERITY_MEDIUM = 2;
+  SEVERITY_HIGH = 3;
+  SEVERITY_CRITICAL = 4;
+}
+
+message Location {
+  double latitude = 1;
+  double longitude = 2;
+  string road = 3;                // e.g. "I-405"
+  string direction = 4;           // e.g. "N"
+  string jurisdiction = 5;        // e.g. "jurisdictions/us/06/place:0699999", used for routing
+}
+
+message EvidenceRef {
+  string uri = 1;                 // pointer to stored clip or still, access-controlled
+  string media_type = 2;          // e.g. "video/mp4"
+  google.protobuf.Timestamp start = 3;
+  google.protobuf.Timestamp end = 4;
+}
+
+message Lifecycle {
+  Status status = 1;
+  string validated_by = 2;        // user namespace ID, never a personal name
+  google.protobuf.Timestamp updated_at = 3;
+  string external_incident_ref = 4;   // CAD incident number, when the dispatcher records it
+
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    STATUS_DETECTED = 1;
+    STATUS_VALIDATED = 2;
+    STATUS_DISMISSED = 3;
+    STATUS_DISPATCHED = 4;
+    STATUS_RESOLVED = 5;
+    STATUS_EXPIRED = 6;
+  }
+}
