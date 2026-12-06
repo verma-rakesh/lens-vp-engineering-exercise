@@ -1,0 +1,87 @@
+# Example namespace records (illustrative only).
+# Codes are made up except "06", California's state FIPS code.
+# ORIs are placeholders; real ORIs are assigned by the FBI CJIS Division.
+
+jurisdictions:
+  - id: jurisdictions/us/06
+    name: State of California
+    type: state
+    fips: "06"
+  - id: jurisdictions/us/06/county:06999
+    name: Example County
+    type: county
+    fips: "06999"
+    parent: jurisdictions/us/06
+  - id: jurisdictions/us/06/place:0699999
+    name: Example City
+    type: place
+    fips: "0699999"
+    parent: jurisdictions/us/06
+    # Not forced under a county: some cities span more than one county.
+    overlaps: [jurisdictions/us/06/county:06999]
+
+agencies:
+  - id: agencies/us-ca-chp
+    uid: 01JF0000000000000000000001   # permanent internal ID
+    display_name: State Highway Patrol
+    level: state
+    domain: law
+    jurisdiction: jurisdictions/us/06
+    ori: "<assigned>"
+    aliases: []
+  - id: agencies/us-ca-dot
+    uid: 01JF0000000000000000000002
+    display_name: State Department of Transportation
+    level: state
+    domain: transportation
+    jurisdiction: jurisdictions/us/06
+    # No ORI: ORIs are issued to criminal justice agencies.
+  - id: agencies/us-ca-06999-sheriff
+    uid: 01JF0000000000000000000003
+    display_name: Example County Sheriff
+    level: county
+    domain: law
+    jurisdiction: jurisdictions/us/06/county:06999
+    ori: "<assigned>"
+  - id: agencies/us-ca-0699999-pd
+    uid: 01JF0000000000000000000004
+    display_name: Example City Police Department
+    level: city
+    domain: law
+    jurisdiction: jurisdictions/us/06/place:0699999
+    ori: "<assigned>"
+
+resources:
+  - id: agencies/us-ca-chp/divisions/southern/sites/la-comm-center
+    type: site
+  - id: agencies/us-ca-chp/cameras/cam-0412
+    type: camera
+    source: dot:cam-0412            # optional; lets LENS process a shared camera once
+    location: {road: I-405, direction: N}
+    legacy_ids: {dot_camera_number: "0412"}
+  - id: agencies/us-ca-06999-sheriff/sites/regional-dispatch
+    type: site
+  - id: agencies/us-ca-0699999-pd/cameras/cam-0021
+    type: camera
+    location: {intersection: "Main St & 1st Ave"}
+  - id: agencies/us-ca-0699999-pd/alerts/alt-01JF7Q
+    type: alert
+    hazard_type: platform/hazard-types/disabled-vehicle@v3
+    legacy_ids: {cad_incident: "<recorded by dispatcher>"}
+  - id: agencies/us-ca-0699999-pd/users/u-7f3k
+    type: user
+    role: dispatcher                 # IDs only, never personal names
+
+platform:
+  - id: platform/hazard-types/disabled-vehicle@v3
+  - id: platform/models/disabled-vehicle@v12
+
+# Added only when LENS customers share data with each other.
+agreements:
+  - id: agreements/agr-0001
+    grantor: agencies/us-ca-0699999-pd
+    grantee: agencies/us-ca-06999-sheriff
+    scope: agencies/us-ca-0699999-pd/alerts/*
+    purpose: regional dispatch
+    access: read
+    expires: 2027-12-31
